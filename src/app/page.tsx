@@ -1,65 +1,87 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect } from "react";
+import { toast } from "sonner";
+import { ImageUpload } from "@/components/image-upload";
+import { FormulaOutput } from "@/components/formula-output";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { useFormulaRecognition } from "@/hooks/use-formula-recognition";
 
 export default function Home() {
+  const { status, imagePreview, latex, error, recognize, setLatex, reset } =
+    useFormulaRecognition();
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+    }
+  }, [error]);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="noise-bg relative min-h-svh flex flex-col">
+      {/* Ambient background glow */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div className="absolute -top-[40%] -right-[20%] w-[70%] h-[70%] rounded-full bg-primary/[0.03] blur-[120px]" />
+        <div className="absolute -bottom-[30%] -left-[20%] w-[60%] h-[60%] rounded-full bg-amber-glow/[0.02] blur-[100px]" />
+      </div>
+
+      {/* Header */}
+      <header className="relative z-10 border-b border-border/40">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3 animate-fade-in">
+            <h1 className="text-xl font-bold tracking-tight">
+              <span className="bg-gradient-to-r from-primary via-amber-glow to-primary bg-clip-text text-transparent">
+                Latexify
+              </span>
+            </h1>
+            <span className="hidden sm:inline-block text-xs text-muted-foreground/60 font-medium border border-border/50 rounded-full px-2 py-0.5">
+              公式识别
+            </span>
+          </div>
+          <div className="animate-fade-in" style={{ animationDelay: "0.1s" }}>
+            <ThemeToggle />
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+      </header>
+
+      {/* Main content */}
+      <main className="relative z-10 flex-1 mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 py-8">
+        <div
+          className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 h-full animate-slide-up"
+          style={{ animationDelay: "0.15s" }}
+        >
+          {/* Left: upload */}
+          <div className="rounded-2xl border border-border/40 bg-card/50 backdrop-blur-sm p-5 sm:p-6">
+            <ImageUpload
+              onFileSelect={recognize}
+              imagePreview={imagePreview}
+              status={status}
+              onReset={reset}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
+
+          {/* Right: output */}
+          <div className="rounded-2xl border border-border/40 bg-card/50 backdrop-blur-sm p-5 sm:p-6">
+            <FormulaOutput
+              latex={latex}
+              onLatexChange={setLatex}
+              status={status}
+            />
+          </div>
         </div>
       </main>
+
+      {/* Footer */}
+      <footer
+        className="relative z-10 border-t border-border/30 animate-fade-in"
+        style={{ animationDelay: "0.3s" }}
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-center">
+          <p className="text-xs text-muted-foreground/40">
+            拖拽、粘贴或点击上传含公式的图片，由 Gemini 驱动识别
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
