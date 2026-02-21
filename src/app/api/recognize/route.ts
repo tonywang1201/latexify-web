@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { recognizeFormula } from "@/lib/gemini";
+import {
+  recognizeFormula,
+  hasApiKeys,
+  QuotaExhaustedError,
+} from "@/lib/gemini";
 
 // Simple in-memory rate limiter: per IP, max 6 requests per minute
 const rateMap = new Map<string, number[]>();
@@ -55,7 +59,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!process.env.GEMINI_API_KEY) {
+    if (!hasApiKeys()) {
       return NextResponse.json(
         { error: "服务端未配置 API Key" },
         { status: 500 }
@@ -73,17 +77,16 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ latex });
   } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "识别公式时发生未知错误";
-
-    if (message.includes("429") || message.includes("quota")) {
+    if (error instanceof QuotaExhaustedError) {
       return NextResponse.json(
-        { error: "API 调用频率超限，请稍后再试" },
+        { error: "今日 API 额度已用尽，请明天再试" },
         { status: 429 }
       );
     }
 
     console.error("Formula recognition error:", error);
+    const message =
+      error instanceof Error ? error.message : "识别公式时发生未知错误";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
