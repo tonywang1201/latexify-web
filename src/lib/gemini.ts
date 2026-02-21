@@ -11,10 +11,10 @@ const apiKeys = (() => {
 
 const clients = apiKeys.map((key) => new GoogleGenAI({ apiKey: key }));
 
-// --- Model priority (cheaper/faster first) ---
+// --- Model priority (higher quality first) ---
 const MODEL_PRIORITY = [
-  "gemini-2.5-flash-lite",
   "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
 ];
 
 // --- Prompt ---
